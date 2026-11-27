@@ -1,8 +1,9 @@
-const dns = require('dns');
-dns.setServers(['1.1.1.1']);
+if (!process.env.RENDER) {
+    const dns = require('dns');
+    dns.setServers(['1.1.1.1']);
+}
 
 require('dotenv').config();
-
 
 const path = require('path');
 const express = require('express');
@@ -60,7 +61,7 @@ app.use(express.static(path.join(rootDir, 'public')))
 app.use("/uploads", express.static(path.join(rootDir, 'uploads')))
 
 app.use(session({
-    secret: "Airbnb project complete full stack",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
@@ -94,12 +95,12 @@ app.use("/host", hostRouter);
 
 app.use(errorsControllers.pageNotFound)
 
-const PORT = 3002;
+const PORT = process.env.PORT || 3002;
 
 mongoose.connect(DB_PATH).then(() => {
     console.log('Connected to Mongo');
     app.listen(PORT, () => {
-        console.log(`Server is running on address http://localhost:${PORT}`);
+        console.log(`Server is running on port ${PORT}`);
     });
 }).catch(err => {
     console.log('Error While connecting to Mongo: ', err)
